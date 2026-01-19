@@ -1,0 +1,54 @@
+<mujoco model="drone_tether_2d">
+  <visual>
+    <global offwidth="1280" offheight="720"/>
+  </visual>
+  <option timestep="0.01" gravity="0 0 -9.81" integrator="RK4"/>
+  <compiler angle="radian"/>
+
+  <default>
+    <geom friction="1 0.005 0.0001" density="500" contype="1" conaffinity="1"/>
+    <joint damping="0.5"/>
+  </default>
+
+  <worldbody>
+    <light name="sun"
+        pos="0 0 20"
+        dir="0 0 -1"
+        diffuse="1.0 1.0 1.0"
+        specular="0.3 0.3 0.3"
+        ambient="0.4 0.4 0.4"/>
+    <geom name="floor" type="plane" pos="0 0 0" size="20 20 0.1" rgba="0.9 0.9 0.9 1"/>
+
+    <!-- Red target marker on the ground -->
+    <geom name="target_marker" type="sphere" size="0.04" pos="0 0 0" rgba="1 0 0 1"
+          contype="0" conaffinity="0"/>
+
+    <!-- Drone cart at fixed height -->
+    <body name="drone" pos="0 0 2">
+      <joint name="jx" type="slide" axis="1 0 0" limited="true" range="-5 5" damping="2.0"/>
+      <joint name="jy" type="slide" axis="0 1 0" limited="true" range="-5 5" damping="2.0"/>
+      <geom name="drone_geom" type="box" size="0.12 0.12 0.06" rgba="0 0 1 1" mass="1.0"/>
+
+      <!-- Pendulum hinge at the drone, swings in x-z plane (hinge axis y) -->
+      <body name="pendulum" pos="0 0 0">
+        <joint name="hinge_x" type="hinge" axis="0 1 0" damping="0.2" limited="false"/>
+        <joint name="hinge_y" type="hinge" axis="1 0 0" damping="0.2" limited="false"/>
+        <!-- Rod visual -->
+        <geom name="rod" type="capsule" fromto="0 0 0 0 0 -1" size="0.02" rgba="0 0 0 1" mass="0.1"/>
+
+        <!-- Payload mass at end -->
+        <body name="payload" pos="0 0 -1">
+          <geom name="payload_geom" type="box" size="0.08 0.08 0.08" rgba="0 1 0 1" mass="0.6"/>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Motor drives the slide joint. ctrl in [-1,1]. gear scales force. -->
+    <motor name="ax" joint="jx" ctrlrange="-1 1" gear="80"/>
+    <motor name="ay" joint="jy" ctrlrange="-1 1" gear="80"/>
+  </actuator>
+
+
+</mujoco>
